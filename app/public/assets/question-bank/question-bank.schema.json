@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://frontend-system-design-lab.local/schemas/question-bank.schema.json",
+  "title": "Frontend System Design Lab Season",
+  "type": "object",
+  "required": ["id", "name", "schemaVersion", "contentVersion", "questions"],
+  "properties": {
+    "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$"},
+    "name": {"type": "string", "minLength": 3},
+    "schemaVersion": {"type": "string"},
+    "contentVersion": {"type": "string"},
+    "questions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/question"}
+    }
+  },
+  "$defs": {
+    "question": {
+      "type": "object",
+      "required": ["id", "title", "category", "difficulty", "scenario", "requirements", "constraints", "hints", "referenceSolution", "diagrams", "evaluationRubric", "followUpQuestions"],
+      "properties": {
+        "id": {"type": "string", "minLength": 3},
+        "title": {"type": "string", "minLength": 8},
+        "category": {"type": "string", "minLength": 3},
+        "difficulty": {"enum": ["intermediate", "senior", "lead", "staff", "principal", "architect"]},
+        "time": {"type": "string"},
+        "tags": {"type": "array", "items": {"type": "string"}},
+        "scenario": {"type": "string", "minLength": 40},
+        "requirements": {"type": "array", "minItems": 2, "items": {"type": "string"}},
+        "constraints": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+        "hints": {"type": "array", "minItems": 4, "maxItems": 4, "items": {"type": "string"}},
+        "referenceSolution": {
+          "type": "object",
+          "required": ["summary", "why", "tradeoffs"],
+          "properties": {
+            "summary": {"type": "string", "minLength": 30},
+            "why": {"type": "string", "minLength": 20},
+            "tradeoffs": {"type": "array", "minItems": 2, "items": {"type": "string"}}
+          }
+        },
+        "diagrams": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["type", "nodes", "assetPath"],
+            "properties": {
+              "type": {"type": "string"},
+              "nodes": {"type": "array", "minItems": 2, "items": {"type": "string"}},
+              "assetPath": {"type": "string"}
+            },
+            "additionalProperties": true
+          }
+        },
+        "evaluationRubric": {"type": "array", "minItems": 3, "items": {"type": "string"}},
+        "followUpQuestions": {"type": "array", "minItems": 1, "items": {"type": "string"}}
+      },
+      "additionalProperties": true
+    }
+  }
+}

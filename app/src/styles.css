@@ -1,0 +1,5 @@
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/space-grotesk';
+@import '@fontsource/dm-mono/400.css';
+@import '@fontsource/dm-mono/500.css';
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#080d14;color:#ebf4f8;font-family:Inter,ui-sans-serif,system-ui,sans-serif}body{font-synthesis:none;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}button,input,textarea,select{font:inherit}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid #82f3ce;outline-offset:2px}::selection{background:#82f3ce;color:#071410}

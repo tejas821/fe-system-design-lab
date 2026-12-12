@@ -1,0 +1,33 @@
+{
+  "schemaVersion": "1.0.0",
+  "contentVersion": "1.2.0",
+  "activeSeasonId": "season-01",
+  "seasons": [
+    {
+      "id": "season-01",
+      "name": "Frontend Engineering Fundamentals",
+      "description": "A practical season exploring browser systems, Angular architecture, and engineering leadership.",
+      "path": "seasons/season-01.json",
+      "schemaPath": "question-bank.schema.json",
+      "schemaVersion": "1.0.0",
+      "contentVersion": "1.2.0",
+      "createdAt": "2026-12-11",
+      "releaseDate": "2026-12-11",
+      "questionCount": 20,
+      "difficultyDistribution": {
+        "senior": 6,
+        "lead": 5,
+        "staff": 5,
+        "principal": 4
+      },
+      "categories": [
+        "Pure Frontend",
+        "Angular Architecture",
+        "JavaScript & Browser",
+        "Staff / Principal"
+      ],
+      "status": "active",
+      "featured": true
+    }
+  ]
+}

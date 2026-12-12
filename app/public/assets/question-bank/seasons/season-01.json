@@ -1,0 +1,1231 @@
+{
+  "id": "season-01",
+  "name": "Frontend Engineering Fundamentals",
+  "schemaVersion": "1.0.0",
+  "contentVersion": "1.2.0",
+  "questions": [
+    {
+      "id": "FE-001",
+      "title": "Design a 1GB streaming data processor",
+      "category": "Pure Frontend",
+      "difficulty": "principal",
+      "time": "45 min",
+      "tags": [
+        "streams-api",
+        "web-workers",
+        "memory-management"
+      ],
+      "scenario": "A browser client must process a 1GB API response without freezing the interface or exceeding a 150MB memory budget.",
+      "requirements": [
+        "Maintain responsive UI",
+        "Bound in-flight data",
+        "Support cancellation and recovery",
+        "Persist processed output incrementally"
+      ],
+      "constraints": [
+        "Static client-only deployment",
+        "Limited browser memory",
+        "Network may disconnect"
+      ],
+      "hints": [
+        "Bound the largest unit resident at once.",
+        "Consider Streams API and transferable buffers.",
+        "Use a pull-driven pipeline with bounded queues.",
+        "Define cancellation, retries, and observability."
+      ],
+      "referenceSolution": {
+        "summary": "Use a pull-based ReadableStream pipeline, transfer chunk ownership to a Web Worker for parsing and transformation, and persist incremental results in IndexedDB. Limit in-flight chunks to enforce backpressure.",
+        "why": "Downstream capacity governs upstream reads, worker isolation protects main-thread responsiveness, and incremental persistence bounds retained data.",
+        "tradeoffs": [
+          "Transfer and worker coordination overhead",
+          "IndexedDB write throughput",
+          "Partial retry and idempotency boundaries"
+        ]
+      },
+      "diagrams": [
+        {
+          "type": "data-flow",
+          "nodes": [
+            "Stream source",
+            "Chunk queue",
+            "Worker pool",
+            "IndexedDB",
+            "Virtual UI"
+          ],
+          "assetPath": "../diagrams/FE-001.svg"
+        }
+      ],
+      "evaluationRubric": [
+        "Explains backpressure",
+        "Bounds memory",
+        "Covers failure recovery",
+        "Discusses measurements"
+      ],
+      "followUpQuestions": [
+        "How would you resume after a network interruption?",
+        "How does the design change for compressed input?"
+      ]
+    },
+    {
+      "id": "FE-002",
+      "title": "Build a resilient real-time trading dashboard",
+      "category": "Pure Frontend",
+      "difficulty": "staff",
+      "time": "40 min",
+      "tags": [
+        "websockets",
+        "state-management",
+        "rendering"
+      ],
+      "scenario": "Thousands of instruments receive bursty price updates while traders expect a responsive, accurate dashboard.",
+      "requirements": [
+        "Render updates without excessive reflow",
+        "Recover after disconnect",
+        "Keep displayed values ordered and traceable"
+      ],
+      "constraints": [
+        "Bursty event stream",
+        "Multiple views share instrument data",
+        "Browser tab may be backgrounded"
+      ],
+      "hints": [
+        "Separate transport from view state.",
+        "Batch updates at display cadence.",
+        "Define snapshot and replay semantics.",
+        "Instrument stale data and dropped frames."
+      ],
+      "referenceSolution": {
+        "summary": "Use a transport adapter with reconnect and snapshot recovery, normalize data into a shared store, coalesce updates at animation-frame cadence, and render only visible rows.",
+        "why": "Transport cadence need not dictate render cadence; normalized state avoids duplicate subscriptions and bounded batching protects responsiveness.",
+        "tradeoffs": [
+          "Update latency versus batching",
+          "Snapshot size",
+          "Background-tab throttling"
+        ]
+      },
+      "diagrams": [
+        {
+          "type": "sequence",
+          "nodes": [
+            "Socket",
+            "Normalizer",
+            "Store",
+            "Frame batcher",
+            "View"
+          ],
+          "assetPath": "../diagrams/FE-002.svg"
+        }
+      ],
+      "evaluationRubric": [
+        "Discusses recovery",
+        "Separates data and rendering",
+        "Handles burst pressure",
+        "Defines stale data UX"
+      ],
+      "followUpQuestions": [
+        "How do you handle conflicting snapshots?",
+        "What changes for collaborative annotations?"
+      ]
+    },
+    {
+      "id": "NG-014",
+      "title": "Architect a multi-tenant Angular platform",
+      "category": "Angular Architecture",
+      "difficulty": "staff",
+      "time": "50 min",
+      "tags": [
+        "angular",
+        "multi-tenancy",
+        "security"
+      ],
+      "scenario": "An enterprise Angular platform serves multiple tenants with distinct branding, feature access, and independently deployed product areas.",
+      "requirements": [
+        "Load tenant configuration safely",
+        "Isolate tenant data",
+        "Support gradual feature rollout"
+      ],
+      "constraints": [
+        "No tenant-specific application builds",
+        "Runtime configuration can be stale",
+        "Feature areas have separate teams"
+      ],
+      "hints": [
+        "Treat tenant context as an explicit boundary.",
+        "Separate configuration from authorization.",
+        "Validate runtime config and fail closed.",
+        "Design cache keys and telemetry around tenant scope."
+      ],
+      "referenceSolution": {
+        "summary": "Bootstrap through a validated runtime configuration service, expose immutable tenant context via DI, enforce authorization at service and route boundaries, and namespace client caches by tenant.",
+        "why": "Explicit tenant context prevents hidden global coupling; frontend checks improve UX but never replace server authorization.",
+        "tradeoffs": [
+          "Runtime flexibility versus configuration validation",
+          "Shared shell coupling",
+          "Cross-tenant cache leakage risk"
+        ]
+      },
+      "diagrams": [
+        {
+          "type": "architecture",
+          "nodes": [
+            "Runtime config",
+            "Angular shell",
+            "Tenant context",
+            "Feature areas",
+            "API adapter"
+          ],
+          "assetPath": "../diagrams/NG-014.svg"
+        }
+      ],
+      "evaluationRubric": [
+        "Separates identity and authorization",
+        "Covers cache isolation",
+        "Addresses rollout",
+        "Acknowledges trust boundaries"
+      ],
+      "followUpQuestions": [
+        "How would tenant branding be delivered offline?",
+        "How would you migrate a tenant between regions?"
+      ]
+    },
+    {
+      "id": "JS-022",
+      "title": "Debug a memory leak in a long-lived SPA",
+      "category": "JavaScript & Browser",
+      "difficulty": "senior",
+      "time": "35 min",
+      "tags": [
+        "memory",
+        "profiling",
+        "dom"
+      ],
+      "scenario": "A long-lived single-page application grows from 120MB to 1.4GB over a workday despite users navigating between routes.",
+      "requirements": [
+        "Find retaining paths",
+        "Reproduce reliably",
+        "Prevent regressions"
+      ],
+      "constraints": [
+        "Production issue is intermittent",
+        "Multiple browser versions",
+        "User data must not be exposed in reports"
+      ],
+      "hints": [
+        "Compare heap snapshots after controlled cycles.",
+        "Inspect detached DOM and listener ownership.",
+        "Track subscription and cache lifetimes.",
+        "Validate fixes with soak tests and budgets."
+      ],
+      "referenceSolution": {
+        "summary": "Create a repeatable route-cycle reproduction, record heap snapshots after GC, compare dominators and retaining paths, and correlate heap growth with allocation timelines and app events.",
+        "why": "Heap size alone is noisy; retaining paths reveal what prevents collection and targeted instrumentation narrows the lifecycle boundary.",
+        "tradeoffs": [
+          "Profiling overhead",
+          "Reproduction fidelity",
+          "Heap snapshots may contain sensitive data"
+        ]
+      },
+      "diagrams": [
+        {
+          "type": "lifecycle",
+          "nodes": [
+            "Navigate",
+            "Allocate",
+            "Detach",
+            "Retain",
+            "Collect"
+          ],
+          "assetPath": "../diagrams/JS-022.svg"
+        }
+      ],
+      "evaluationRubric": [
+        "Uses controlled snapshots",
+        "Explains retaining paths",
+        "Considers privacy",
+        "Adds regression prevention"
+      ],
+      "followUpQuestions": [
+        "How do you investigate leaks in a worker?",
+        "When is a bounded cache better than eviction by time?"
+      ]
+    },
+    {
+      "id": "FE-019",
+      "title": "Virtualize a million-row data explorer",
+      "category": "Pure Frontend",
+      "difficulty": "lead",
+      "time": "40 min",
+      "tags": [
+        "virtualization",
+        "workers",
+        "indexeddb"
+      ],
+      "scenario": "Build a responsive data explorer over one million records with sorting, filtering, keyboard navigation, and bounded memory.",
+      "requirements": [
+        "Keep DOM proportional to viewport",
+        "Support accessible keyboard navigation",
+        "Make filtering responsive"
+      ],
+      "constraints": [
+        "Variable row heights",
+        "Data may arrive incrementally",
+        "Users can apply multiple filters"
+      ],
+      "hints": [
+        "Separate loaded data from rendered rows.",
+        "Use an index and windowed rendering.",
+        "Move expensive transforms off the main thread.",
+        "Consider variable-height measurement and focus continuity."
+      ],
+      "referenceSolution": {
+        "summary": "Maintain a query/index layer separate from the virtual viewport, perform expensive filtering and sorting in a worker, and render a measured window with overscan and stable row keys.",
+        "why": "Windowing bounds DOM cost; a separate query model preserves semantics while workers keep CPU-heavy operations from blocking interaction.",
+        "tradeoffs": [
+          "Overscan memory and work",
+          "Variable-height measurement complexity",
+          "Worker serialization costs"
+        ]
+      },
+      "diagrams": [
+        {
+          "type": "data-flow",
+          "nodes": [
+            "Indexed records",
+            "Worker query",
+            "Visible range",
+            "Virtual viewport"
+          ],
+          "assetPath": "../diagrams/FE-019.svg"
+        }
+      ],
+      "evaluationRubric": [
+        "Bounds DOM size",
+        "Preserves focus semantics",
+        "Discusses indexing",
+        "Handles incremental data"
+      ],
+      "followUpQuestions": [
+        "How do you support grouping?",
+        "How does virtualization affect screen readers?"
+      ]
+    },
+    {
+      "id": "SP-006",
+      "title": "Evolve a design system across 40 teams",
+      "category": "Staff / Principal",
+      "difficulty": "principal",
+      "time": "55 min",
+      "tags": [
+        "governance",
+        "migration",
+        "platform"
+      ],
+      "scenario": "A design system must gain adoption across 40 teams, three frameworks, and a portfolio of legacy products without stopping product delivery.",
+      "requirements": [
+        "Improve consistency and accessibility",
+        "Support multiple frameworks",
+        "Measure adoption and migration risk"
+      ],
+      "constraints": [
+        "Teams control their release schedules",
+        "Legacy interfaces are business critical",
+        "Central platform team is small"
+      ],
+      "hints": [
+        "Map incentives and migration friction before APIs.",
+        "Prefer progressive adoption over a flag day.",
+        "Define contribution and deprecation governance.",
+        "Measure outcomes, not package downloads."
+      ],
+      "referenceSolution": {
+        "summary": "Create framework-agnostic tokens and design principles, provide framework adapters, establish a contribution and release governance model, and fund migration through pilots and compatibility tooling.",
+        "why": "Shared foundations scale consistency while adapters let teams migrate incrementally; measurable user and engineering outcomes steer investment.",
+        "tradeoffs": [
+          "Abstraction cost",
+          "Compatibility surface",
+          "Central governance versus team autonomy"
+        ]
+      },
+      "diagrams": [
+        {
+          "type": "architecture",
+          "nodes": [
+            "Design principles",
+            "Tokens",
+            "Framework adapters",
+            "Product teams",
+            "Adoption metrics"
+          ],
+          "assetPath": "../diagrams/SP-006.svg"
+        }
+      ],
+      "evaluationRubric": [
+        "Addresses incentives",
+        "Plans incremental migration",
+        "Defines governance",
+        "Measures quality outcomes"
+      ],
+      "followUpQuestions": [
+        "How do you deprecate a heavily used component?",
+        "What if one framework adapter falls behind?"
+      ]
+    },
+    {
+      "id": "JS-031",
+      "title": "Design a backpressure-aware browser pipeline",
+      "category": "JavaScript & Browser",
+      "difficulty": "lead",
+      "time": "40 min",
+      "tags": [
+        "streams",
+        "backpressure",
+        "concurrency"
+      ],
+      "scenario": "Compose browser data transforms where producers can emit faster than consumers can parse, persist, or render.",
+      "requirements": [
+        "Bound queued work",
+        "Allow cancellation",
+        "Expose useful throughput metrics"
+      ],
+      "constraints": [
+        "Stages have different processing times",
+        "Some transforms are asynchronous",
+        "Partial failure must not corrupt output"
+      ],
+      "hints": [
+        "Model each stage as a producer and consumer.",
+        "Prefer pull-based flow control.",
+        "Define concurrency and queue bounds explicitly.",
+        "Test slow consumers and cancellation races."
+      ],
+      "referenceSolution": {
+        "summary": "Compose async stages with explicit bounded queues, cancellation propagation, and pull-driven reads; surface queue depth and per-stage latency for tuning.",
+        "why": "Backpressure prevents unbounded buffering and makes system capacity visible rather than hiding overload in memory growth.",
+        "tradeoffs": [
+          "Throughput versus latency",
+          "Queue fairness",
+          "Cancellation semantics across stages"
+        ]
+      },
+      "diagrams": [
+        {
+          "type": "data-flow",
+          "nodes": [
+            "Producer",
+            "Bounded queue",
+            "Transform",
+            "Slow sink"
+          ],
+          "assetPath": "../diagrams/JS-031.svg"
+        }
+      ],
+      "evaluationRubric": [
+        "Defines queue bounds",
+        "Explains cancellation",
+        "Discusses failure consistency",
+        "Measures stage behavior"
+      ],
+      "followUpQuestions": [
+        "How do you handle a stage with ordered parallel work?",
+        "When might dropping data be acceptable?"
+      ]
+    },
+    {
+      "id": "NG-027",
+      "title": "Plan an Angular Signals migration",
+      "category": "Angular Architecture",
+      "difficulty": "senior",
+      "time": "35 min",
+      "tags": [
+        "signals",
+        "rxjs",
+        "migration"
+      ],
+      "scenario": "A large Angular application uses ad-hoc observable state and needs a maintainable Signals and RxJS model without a disruptive rewrite.",
+      "requirements": [
+        "Preserve async workflows",
+        "Improve local state clarity",
+        "Migrate incrementally"
+      ],
+      "constraints": [
+        "Hundreds of feature areas",
+        "Shared libraries have many consumers",
+        "Tests must remain reliable"
+      ],
+      "hints": [
+        "Classify state by lifetime and source.",
+        "Keep RxJS at async boundaries where it fits.",
+        "Migrate one vertical slice and define interop patterns.",
+        "Measure effects, duplicate state, and change detection."
+      ],
+      "referenceSolution": {
+        "summary": "Define state ownership and lifecycle guidelines, use signals for synchronous view-facing state, retain RxJS for rich async composition, bridge explicitly at boundaries, and migrate by feature slice.",
+        "why": "The two primitives solve overlapping but distinct problems; intentional boundaries reduce accidental dual sources of truth.",
+        "tradeoffs": [
+          "Interop complexity",
+          "Migration churn",
+          "Effect misuse and hidden dependencies"
+        ]
+      },
+      "diagrams": [
+        {
+          "type": "architecture",
+          "nodes": [
+            "HTTP/RxJS",
+            "Boundary adapter",
+            "Feature signals",
+            "Computed view state"
+          ],
+          "assetPath": "../diagrams/NG-027.svg"
+        }
+      ],
+      "evaluationRubric": [
+        "Defines ownership",
+        "Uses RxJS appropriately",
+        "Plans safe increments",
+        "Addresses test strategy"
+      ],
+      "followUpQuestions": [
+        "How do you model shared state across lazy routes?",
+        "What rules prevent effect-driven state loops?"
+      ]
+    },
+    {
+      "id": "FE-024",
+      "title": "Design an offline-first field operations app",
+      "category": "Pure Frontend",
+      "difficulty": "lead",
+      "time": "45 min",
+      "tags": [
+        "offline-first",
+        "service-worker",
+        "sync"
+      ],
+      "scenario": "Field teams need to inspect records, capture edits, and attach evidence in areas with unreliable connectivity. Work must remain available after closing and reopening the browser.",
+      "requirements": [
+        "Read and write offline",
+        "Show sync state clearly",
+        "Reconcile concurrent edits",
+        "Protect locally stored records"
+      ],
+      "constraints": [
+        "Storage quotas vary",
+        "Attachments may be large",
+        "Users may sign out while offline"
+      ],
+      "hints": [
+        "Separate local commit from remote acknowledgement.",
+        "Model pending operations as an outbox.",
+        "Choose conflict resolution per data type.",
+        "Plan eviction, encryption boundaries, and logout behavior."
+      ],
+      "referenceSolution": {
+        "summary": "Use a local-first repository backed by IndexedDB, a transactional outbox, versioned records, and a background or foreground sync coordinator. Make pending, synced, conflict, and failed states visible. Upload large attachments resumably.",
+        "why": "Local commits keep workflows available; the outbox provides retryability and explicit reconciliation instead of silently overwriting newer remote state.",
+        "tradeoffs": [
+          "Storage quota and eviction",
+          "Conflict UX complexity",
+          "Sensitive data at rest"
+        ]
+      },
+      "diagrams": [
+        {
+          "type": "data-flow",
+          "nodes": [
+            "User edits",
+            "IndexedDB transaction",
+            "Outbox",
+            "Sync coordinator",
+            "Remote API"
+          ],
+          "assetPath": "../diagrams/FE-024.svg"
+        }
+      ],
+      "evaluationRubric": [
+        "Distinguishes local and server commit",
+        "Defines conflict policy",
+        "Covers quota and logout",
+        "Explains retry idempotency"
+      ],
+      "followUpQuestions": [
+        "How do you handle schema migration offline?",
+        "What if an upload is interrupted after server receipt?"
+      ]
+    },
+    {
+      "id": "FE-025",
+      "title": "Build a resumable large-file uploader",
+      "category": "Pure Frontend",
+      "difficulty": "senior",
+      "time": "35 min",
+      "tags": [
+        "file-api",
+        "resumable-upload",
+        "network-resilience"
+      ],
+      "scenario": "Users upload multi-gigabyte media files over unstable networks. They must pause, resume after reload, and understand what has completed.",
+      "requirements": [
+        "Chunk uploads",
+        "Resume from acknowledged chunks",
+        "Cancel and clean up",
+        "Report progress accurately"
+      ],
+      "constraints": [
+        "Server APIs are provided but may timeout",
+        "Files can change or disappear",
+        "Browser memory must stay bounded"
+      ],
+      "hints": [
+        "Keep only a small number of slices in flight.",
+        "Treat server acknowledgements as the source of progress.",
+        "Persist upload identity and completed parts, not file bytes.",
+        "Define idempotency, expiration, and checksum strategy."
+      ],
+      "referenceSolution": {
+        "summary": "Slice the File into bounded chunks, upload with a configurable concurrency window, and persist the server upload ID plus acknowledged part metadata locally. Resume by reconciling with the server before sending missing parts.",
+        "why": "File slices avoid loading the entire file into memory; server reconciliation handles lost responses without trusting stale client progress.",
+        "tradeoffs": [
+          "Concurrency versus network contention",
+          "Hashing cost",
+          "Temporary upload cleanup"
+        ]
+      },
+      "diagrams": [
+        {
+          "type": "sequence",
+          "nodes": [
+            "File slice",
+            "Upload queue",
+            "Part endpoint",
+            "Acknowledgement store",
+            "Complete request"
+          ],
+          "assetPath": "../diagrams/FE-025.svg"
+        }
+      ],
+      "evaluationRubric": [
+        "Bounds concurrency",
+        "Handles ambiguous timeout",
+        "Defines resume reconciliation",
+        "Discusses integrity and cleanup"
+      ],
+      "followUpQuestions": [
+        "How would you support uploads across devices?",
+        "How do you avoid duplicate completion after retry?"
+      ]
+    },
+    {
+      "id": "JS-041",
+      "title": "Parse multi-gigabyte CSV without blocking input",
+      "category": "JavaScript & Browser",
+      "difficulty": "lead",
+      "time": "40 min",
+      "tags": [
+        "web-workers",
+        "streams-api",
+        "csv"
+      ],
+      "scenario": "A product must preview and validate very large CSV files locally before upload, while remaining responsive on mid-range laptops.",
+      "requirements": [
+        "Incremental parsing",
+        "Row-level validation",
+        "Bounded memory",
+        "Useful progress and error reporting"
+      ],
+      "constraints": [
+        "Quoted fields may contain newlines",
+        "Encoding may be non-UTF-8",
+        "User can cancel at any time"
+      ],
+      "hints": [
+        "Do not split blindly on newline bytes.",
+        "Use a streaming decoder and parser state across chunks.",
+        "Move parse and validation off the main thread.",
+        "Persist summary and sampled errors, not every parsed row in memory."
+      ],
+      "referenceSolution": {
+        "summary": "Read file slices or a stream incrementally, decode with streaming TextDecoder semantics, carry CSV parser state across chunk boundaries, and process records in a worker. Return bounded batches of errors and aggregates to the UI.",
+        "why": "Chunk boundaries can split encoded characters, quoted fields, or escaped quotes; a stateful parser preserves correctness while batches bound message and memory pressure.",
+        "tradeoffs": [
+          "Worker messaging throughput",
+          "Encoding detection",
+          "Detailed error retention versus memory"
+        ]
+      },
+      "diagrams": [
+        {
+          "type": "data-flow",
+          "nodes": [
+            "File stream",
+            "Streaming decoder",
+            "Stateful CSV parser",
+            "Worker validator",
+            "Progress summary"
+          ],
+          "assetPath": "../diagrams/JS-041.svg"
+        }
+      ],
+      "evaluationRubric": [
+        "Handles multiline fields",
+        "Keeps state across chunks",
+        "Bounds worker messages",
+        "Defines cancellation"
+      ],
+      "followUpQuestions": [
+        "How would you support random row access?",
+        "What should happen when a row exceeds a size limit?"
+      ]
+    },
+    {
+      "id": "JS-046",
+      "title": "Coordinate shared work across browser tabs",
+      "category": "JavaScript & Browser",
+      "difficulty": "senior",
+      "time": "30 min",
+      "tags": [
+        "broadcast-channel",
+        "indexeddb",
+        "concurrency"
+      ],
+      "scenario": "Several tabs of the same application may refresh shared data and update user preferences at the same time. Avoid duplicate work and keep visible state coherent.",
+      "requirements": [
+        "Coordinate refresh ownership",
+        "Broadcast changes safely",
+        "Recover when the owning tab closes"
+      ],
+      "constraints": [
+        "Tabs can sleep or crash",
+        "Storage events are not transactional",
+        "Multiple browser profiles are isolated"
+      ],
+      "hints": [
+        "Choose a coordination primitive based on browser support.",
+        "Use leases with expiry rather than a permanent leader flag.",
+        "Persist authoritative state before broadcasting invalidation.",
+        "Assume messages can be delayed or missed."
+      ],
+      "referenceSolution": {
+        "summary": "Use Web Locks where available for mutual exclusion, with a lease-based IndexedDB fallback if necessary. Persist versioned changes transactionally, then broadcast invalidation or compact updates using BroadcastChannel. Every tab can resynchronize from storage.",
+        "why": "The durable store is the source of truth; messaging accelerates convergence but should not be the only copy of a state transition.",
+        "tradeoffs": [
+          "Leader election complexity",
+          "Lock availability",
+          "Stale message handling"
+        ]
+      },
+      "diagrams": [
+        {
+          "type": "sequence",
+          "nodes": [
+            "Tab A lock",
+            "IndexedDB commit",
+            "BroadcastChannel",
+            "Tab B refresh"
+          ],
+          "assetPath": "../diagrams/JS-046.svg"
+        }
+      ],
+      "evaluationRubric": [
+        "Identifies durable authority",
+        "Handles owner death",
+        "Accounts for stale messages",
+        "Discusses duplicate work"
+      ],
+      "followUpQuestions": [
+        "How would you coordinate a token refresh?",
+        "What if messages contain sensitive information?"
+      ]
+    },
+    {
+      "id": "NG-033",
+      "title": "Design a JSON-driven enterprise form engine",
+      "category": "Angular Architecture",
+      "difficulty": "staff",
+      "time": "45 min",
+      "tags": [
+        "angular",
+        "dynamic-forms",
+        "schema"
+      ],
+      "scenario": "Multiple product teams need complex forms from versioned metadata, including conditional sections, async validation, and accessible error summaries.",
+      "requirements": [
+        "Version form definitions",
+        "Support conditional logic",
+        "Keep accessibility consistent",
+        "Allow staged rollout"
+      ],
+      "constraints": [
+        "Definitions may be imported",
+        "Some fields depend on remote lookups",
+        "Old saved drafts must remain editable"
+      ],
+      "hints": [
+        "Treat definitions as untrusted data and validate them.",
+        "Separate schema interpretation from component rendering.",
+        "Persist a definition version with each draft.",
+        "Specify a small declarative expression language, not arbitrary code."
+      ],
+      "referenceSolution": {
+        "summary": "Validate versioned form metadata against a JSON Schema, normalize it into a typed internal model, and render through a registry of approved standalone field components. Keep conditional rules declarative and pure; bind drafts to definition versions with explicit migrations.",
+        "why": "A constrained metadata language allows runtime flexibility without executing imported code, while a typed intermediate representation simplifies rendering and validation.",
+        "tradeoffs": [
+          "Schema evolution burden",
+          "Expression language limitations",
+          "Remote validation latency"
+        ]
+      },
+      "diagrams": [
+        {
+          "type": "architecture",
+          "nodes": [
+            "JSON definition",
+            "Schema validator",
+            "Form model",
+            "Field registry",
+            "Accessible form"
+          ],
+          "assetPath": "../diagrams/NG-033.svg"
+        }
+      ],
+      "evaluationRubric": [
+        "Validates untrusted metadata",
+        "Avoids executable expressions",
+        "Plans saved-draft migration",
+        "Includes accessibility model"
+      ],
+      "followUpQuestions": [
+        "How do you prevent a definition from creating an unusable form?",
+        "How are conditional fields represented in submission payloads?"
+      ]
+    },
+    {
+      "id": "SP-011",
+      "title": "Modernize a decade-old frontend without a rewrite",
+      "category": "Staff / Principal",
+      "difficulty": "principal",
+      "time": "55 min",
+      "tags": [
+        "modernization",
+        "strangler-pattern",
+        "leadership"
+      ],
+      "scenario": "A revenue-critical frontend has tightly coupled routing, state, and UI code. Leadership wants a modern stack, but a rewrite would take years and carries unacceptable delivery risk.",
+      "requirements": [
+        "Continue feature delivery",
+        "Reduce change failure rate",
+        "Create a credible migration path",
+        "Preserve user-facing behavior"
+      ],
+      "constraints": [
+        "Limited migration capacity",
+        "Unknown test coverage",
+        "Multiple teams own adjacent services"
+      ],
+      "hints": [
+        "Start with business and change-risk mapping.",
+        "Find seams where new capability can be isolated.",
+        "Set measurable exit criteria for each slice.",
+        "Treat coexistence cost as an explicit budget."
+      ],
+      "referenceSolution": {
+        "summary": "Establish baseline reliability and delivery metrics, create a stable shell boundary, and migrate bounded vertical slices using strangler routing or component boundaries. Add characterization tests around critical behavior and retire legacy paths as equivalent slices prove readiness.",
+        "why": "Incremental replacement delivers value while reducing uncertainty; measurable slice exit criteria prevent a permanent dual-stack architecture.",
+        "tradeoffs": [
+          "Temporary integration complexity",
+          "Migration pace versus product work",
+          "Test investment before visible change"
+        ]
+      },
+      "diagrams": [
+        {
+          "type": "architecture",
+          "nodes": [
+            "Legacy routes",
+            "Boundary shell",
+            "Modern feature slices",
+            "Shared contracts",
+            "Retirement gates"
+          ],
+          "assetPath": "../diagrams/SP-011.svg"
+        }
+      ],
+      "evaluationRubric": [
+        "Avoids flag-day rewrite",
+        "Maps risk and seams",
+        "Defines outcomes and exit criteria",
+        "Addresses team incentives"
+      ],
+      "followUpQuestions": [
+        "What do you do when no clean boundary exists?",
+        "How do you communicate migration cost to executives?"
+      ]
+    },
+    {
+      "id": "FE-032",
+      "title": "Keep a content-heavy page fast on low-end phones",
+      "category": "Pure Frontend",
+      "difficulty": "lead",
+      "time": "40 min",
+      "tags": [
+        "performance",
+        "core-web-vitals",
+        "responsive-design"
+      ],
+      "scenario": "A media-rich landing page performs well on developer laptops but has poor interaction latency and excessive data use on lower-end phones and constrained networks.",
+      "requirements": [
+        "Improve initial render and interaction",
+        "Respect data-saving preferences",
+        "Preserve visual quality and accessibility"
+      ],
+      "constraints": [
+        "Global audience",
+        "Third-party scripts are present",
+        "Marketing content changes frequently"
+      ],
+      "hints": [
+        "Profile representative devices and network conditions.",
+        "Separate critical content from decorative media.",
+        "Prioritize main-thread work and script cost.",
+        "Measure field experience by device and route."
+      ],
+      "referenceSolution": {
+        "summary": "Establish real-user baselines by device and route, remove or defer non-critical script work, serve responsive images with dimensions and modern formats, prioritize above-the-fold content, and lazy-load below-fold media. Set performance budgets and test on representative constrained devices.",
+        "why": "Lab scores help isolate regressions, but field data reveals real device and network behavior; prioritization protects the content users need first.",
+        "tradeoffs": [
+          "Image quality versus bytes",
+          "Measurement noise",
+          "Third-party business dependencies"
+        ]
+      },
+      "diagrams": [
+        {
+          "type": "lifecycle",
+          "nodes": [
+            "Navigate",
+            "Critical HTML",
+            "LCP content",
+            "Hydration / interaction",
+            "Deferred media"
+          ],
+          "assetPath": "../diagrams/FE-032.svg"
+        }
+      ],
+      "evaluationRubric": [
+        "Defines field and lab metrics",
+        "Prioritizes critical path",
+        "Addresses third-party scripts",
+        "Includes device diversity"
+      ],
+      "followUpQuestions": [
+        "How would you use a performance budget in CI?",
+        "What if the main content is personalized?"
+      ]
+    },
+    {
+      "id": "JS-050",
+      "title": "Design safe local caching for a browser application",
+      "category": "JavaScript & Browser",
+      "difficulty": "senior",
+      "time": "35 min",
+      "tags": [
+        "cache-api",
+        "service-worker",
+        "security"
+      ],
+      "scenario": "An application wants faster repeat visits and offline access, but stale content, account changes, and storage pressure must not leak or misrepresent user data.",
+      "requirements": [
+        "Cache static assets predictably",
+        "Support selected offline reads",
+        "Avoid showing data from a prior account",
+        "Recover from quota failures"
+      ],
+      "constraints": [
+        "Deployments are frequent",
+        "Service worker updates are asynchronous",
+        "Browser storage may be evicted"
+      ],
+      "hints": [
+        "Use different strategies for immutable assets and mutable data.",
+        "Version cache names and clean old entries deliberately.",
+        "Scope private caches to user identity and clear on sign-out.",
+        "Treat storage as best effort, never as guaranteed persistence."
+      ],
+      "referenceSolution": {
+        "summary": "Use content-hashed assets with cache-first behavior, network-first or stale-while-revalidate only where product semantics permit, and explicit versioned cache migrations. Namespace private records by account and clear them at logout; handle quota errors and expose offline freshness.",
+        "why": "Caching policy should match data semantics; generic cache-first behavior can serve stale or cross-account content and create serious correctness issues.",
+        "tradeoffs": [
+          "Offline coverage versus freshness",
+          "Storage pressure",
+          "Service worker update lifecycle"
+        ]
+      },
+      "diagrams": [
+        {
+          "type": "data-flow",
+          "nodes": [
+            "Request",
+            "Cache policy",
+            "Cache version",
+            "Network fallback",
+            "Freshness UI"
+          ],
+          "assetPath": "../diagrams/JS-050.svg"
+        }
+      ],
+      "evaluationRubric": [
+        "Distinguishes public and private data",
+        "Handles version updates",
+        "Accounts for eviction",
+        "Explains cache policy tradeoffs"
+      ],
+      "followUpQuestions": [
+        "How do you roll back a broken cache migration?",
+        "When is offline mode unsafe?"
+      ]
+    },
+    {
+      "id": "SP-015",
+      "title": "Set frontend platform reliability goals",
+      "category": "Staff / Principal",
+      "difficulty": "staff",
+      "time": "45 min",
+      "tags": [
+        "observability",
+        "platform",
+        "reliability"
+      ],
+      "scenario": "A frontend platform team supports dozens of teams but has no shared reliability model. Incidents are reported through anecdotes, with no agreed way to prioritize platform investment.",
+      "requirements": [
+        "Define measurable user-centric goals",
+        "Enable teams to diagnose failures",
+        "Avoid misleading aggregate metrics"
+      ],
+      "constraints": [
+        "Different products have different journeys",
+        "Telemetry must respect privacy",
+        "Team ownership is distributed"
+      ],
+      "hints": [
+        "Start with user journeys and failure modes.",
+        "Define indicators teams can influence.",
+        "Segment by route, device, and release without exposing identity.",
+        "Connect error budgets to operational decisions."
+      ],
+      "referenceSolution": {
+        "summary": "Define a small set of journey-level SLOs for availability, interaction responsiveness, and recovery, with per-product baselines and privacy-safe dimensions. Provide shared client instrumentation, source-map handling, release markers, and runbooks; use error budgets to prioritize reliability work.",
+        "why": "A platform metric is useful only when it maps to user harm and an accountable owner; segmentation prevents strong traffic from hiding poor experiences for a cohort.",
+        "tradeoffs": [
+          "Metric comparability",
+          "Telemetry cost and privacy",
+          "Alert fatigue"
+        ]
+      },
+      "diagrams": [
+        {
+          "type": "architecture",
+          "nodes": [
+            "User journey",
+            "Client telemetry",
+            "Privacy filter",
+            "SLO dashboard",
+            "Team runbook"
+          ],
+          "assetPath": "../diagrams/SP-015.svg"
+        }
+      ],
+      "evaluationRubric": [
+        "Uses user-centric indicators",
+        "Defines ownership",
+        "Covers privacy",
+        "Connects measurement to action"
+      ],
+      "followUpQuestions": [
+        "How do you avoid penalizing a team for network conditions?",
+        "How should an error budget change release behavior?"
+      ]
+    },
+    {
+      "id": "FE-038",
+      "title": "Prevent request waterfalls in a composed frontend",
+      "category": "Pure Frontend",
+      "difficulty": "senior",
+      "time": "30 min",
+      "tags": [
+        "networking",
+        "request-deduplication",
+        "performance"
+      ],
+      "scenario": "Several independently owned UI widgets request overlapping data during page startup, creating duplicate traffic and a slow chain of dependent requests.",
+      "requirements": [
+        "Reduce redundant requests",
+        "Preserve independent widget loading",
+        "Cancel work when no consumer needs it"
+      ],
+      "constraints": [
+        "Widgets have separate release cycles",
+        "Some data is user-specific",
+        "Responses have different freshness requirements"
+      ],
+      "hints": [
+        "Map dependencies before changing caching.",
+        "Share in-flight work, not just completed responses.",
+        "Key cache entries by all security and query dimensions.",
+        "Make cancellation reference-counted or consumer-aware."
+      ],
+      "referenceSolution": {
+        "summary": "Introduce a typed data-access layer that deduplicates identical in-flight requests, batches independent startup reads where APIs allow, and caches only according to explicit freshness policy. Include user and tenant scope in keys; cancel underlying work only when all active consumers release it.",
+        "why": "Deduplication can improve latency and load but incorrectly scoped keys risk data leakage, while naive cancellation can break a sibling component still awaiting the same result.",
+        "tradeoffs": [
+          "Cache invalidation complexity",
+          "Batch endpoint coupling",
+          "Consumer lifetime tracking"
+        ]
+      },
+      "diagrams": [
+        {
+          "type": "sequence",
+          "nodes": [
+            "Widget A",
+            "Request registry",
+            "Widget B",
+            "Network",
+            "Shared response"
+          ],
+          "assetPath": "../diagrams/FE-038.svg"
+        }
+      ],
+      "evaluationRubric": [
+        "Identifies waterfall source",
+        "Scopes keys safely",
+        "Handles cancellation ownership",
+        "Discusses freshness"
+      ],
+      "followUpQuestions": [
+        "How do you prevent stale reads after mutation?",
+        "Would GraphQL solve all request waterfalls?"
+      ]
+    },
+    {
+      "id": "NG-042",
+      "title": "Govern cross-micro-frontend communication",
+      "category": "Angular Architecture",
+      "difficulty": "principal",
+      "time": "50 min",
+      "tags": [
+        "micro-frontends",
+        "event-contracts",
+        "governance"
+      ],
+      "scenario": "Independently deployed frontend teams need to coordinate navigation, identity state, and user notifications without creating a tightly coupled shared runtime.",
+      "requirements": [
+        "Support independent deployability",
+        "Version communication contracts",
+        "Avoid duplicate or contradictory state"
+      ],
+      "constraints": [
+        "Some applications use different framework versions",
+        "Failures must not take down the shell",
+        "Teams have different release cadences"
+      ],
+      "hints": [
+        "Keep contracts small and capability-oriented.",
+        "Distinguish commands from facts and durable state.",
+        "Treat cross-app events as untrusted versioned input.",
+        "Define ownership and compatibility policy."
+      ],
+      "referenceSolution": {
+        "summary": "Expose a narrow shell capability API and versioned, typed domain events through an adapter boundary. Keep authoritative domain state in its owning application or shared service rather than mirroring it in every micro-frontend. Add runtime validation, compatibility tests, and safe fallback behavior.",
+        "why": "A small contract surface preserves team autonomy; duplicate mutable state across independently deployed runtimes creates synchronization and incident risks.",
+        "tradeoffs": [
+          "Contract governance overhead",
+          "Event ordering and replay",
+          "Shell capability coupling"
+        ]
+      },
+      "diagrams": [
+        {
+          "type": "architecture",
+          "nodes": [
+            "Shell capabilities",
+            "Contract adapter",
+            "App A",
+            "Domain events",
+            "App B"
+          ],
+          "assetPath": "../diagrams/NG-042.svg"
+        }
+      ],
+      "evaluationRubric": [
+        "Defines ownership",
+        "Uses versioned contracts",
+        "Handles unavailable peers",
+        "Avoids shared mutable state"
+      ],
+      "followUpQuestions": [
+        "How do you evolve an event without a coordinated release?",
+        "When should two micro-frontends become one application?"
+      ]
+    },
+    {
+      "id": "SP-021",
+      "title": "Prioritize frontend performance across a product portfolio",
+      "category": "Staff / Principal",
+      "difficulty": "staff",
+      "time": "45 min",
+      "tags": [
+        "performance",
+        "portfolio",
+        "prioritization"
+      ],
+      "scenario": "A portfolio of 30 products has a mix of severe performance regressions and moderate opportunities. A small platform group must recommend where to invest engineering time next quarter.",
+      "requirements": [
+        "Compare impact across products",
+        "Avoid optimizing vanity metrics",
+        "Build shared and product-specific interventions"
+      ],
+      "constraints": [
+        "Traffic and revenue vary",
+        "Measurement quality is inconsistent",
+        "Teams have separate roadmaps"
+      ],
+      "hints": [
+        "Normalize impact by user exposure and journey criticality.",
+        "Separate symptom severity from fix leverage.",
+        "Include confidence and cost in prioritization.",
+        "Pair portfolio bets with local ownership and follow-up."
+      ],
+      "referenceSolution": {
+        "summary": "Build a portfolio scorecard using user exposure, journey criticality, field metric severity, confidence, and estimated leverage/cost. Validate measurement quality first, then choose a mix of shared platform fixes and high-impact product interventions with named owners and post-release verification.",
+        "why": "Raw averages can bury a painful high-value cohort and raw traffic can over-prioritize low-severity issues; transparent scoring makes assumptions reviewable rather than pretending precision.",
+        "tradeoffs": [
+          "Cross-product comparability",
+          "Shared platform work may have delayed payoff",
+          "Prioritization score can be gamed"
+        ]
+      },
+      "diagrams": [
+        {
+          "type": "architecture",
+          "nodes": [
+            "Field signals",
+            "Impact model",
+            "Portfolio review",
+            "Shared investment",
+            "Product owners"
+          ],
+          "assetPath": "../diagrams/SP-021.svg"
+        }
+      ],
+      "evaluationRubric": [
+        "Uses user impact",
+        "Includes confidence and cost",
+        "Defines owners",
+        "Requires post-change validation"
+      ],
+      "followUpQuestions": [
+        "How do you handle a product with little telemetry?",
+        "How would you defend investment when the benefit is latency rather than revenue?"
+      ]
+    }
+  ]
+}
